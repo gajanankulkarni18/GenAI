@@ -1,0 +1,45 @@
+name: Deploy to Hugging Face Spaces
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "code-review-assistant/**"
+  workflow_dispatch: {}
+
+jobs:
+  sync-to-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run eval gate before deploy
+        run: |
+          cd code-review-assistant
+          pip install -r requirements.txt
+          # Skipped in CI if no HF_TOKEN secret is set (eval needs live inference).
+          if [ -n "${{ secrets.HF_TOKEN }}" ]; then
+            HF_TOKEN=${{ secrets.HF_TOKEN }} python evaluate.py
+          else
+            echo "No HF_TOKEN secret set -- skipping live eval gate in CI."
+          fi
+
+      - name: Push subfolder to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install huggingface_hub
+          python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_folder(
+              folder_path="code-review-assistant",
+              repo_id=os.environ.get("HF_SPACE_REPO", "YOUR_HF_USERNAME/code-review-assistant"),
+              repo_type="space",
+              ignore_patterns=["logs/*", "eval_report.json", ".github/*"],
+          )
+          EOF

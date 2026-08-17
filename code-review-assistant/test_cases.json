@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sql_injection",
+    "code": "def get_user(user_id):\n    query = \"SELECT * FROM users WHERE id = \" + user_id\n    return db.execute(query)",
+    "expected_categories": ["security"],
+    "expected_keywords": ["sql injection", "parameteriz"]
+  },
+  {
+    "id": "divide_by_zero",
+    "code": "def average(numbers):\n    return sum(numbers) / len(numbers)",
+    "expected_categories": ["bug"],
+    "expected_keywords": ["empty", "zero", "division"]
+  },
+  {
+    "id": "hardcoded_secret",
+    "code": "API_KEY = \"sk-live-51H8f9aXyZ1234567890\"\n\ndef call_api():\n    return requests.get(url, headers={\"Authorization\": API_KEY})",
+    "expected_categories": ["security"],
+    "expected_keywords": ["secret", "hardcod", "credential", "env"]
+  },
+  {
+    "id": "unclosed_file_handle",
+    "code": "def load_config(path):\n    f = open(path)\n    data = f.read()\n    return json.loads(data)",
+    "expected_categories": ["bug"],
+    "expected_keywords": ["close", "with", "context manager", "leak"]
+  },
+  {
+    "id": "mutable_default_arg",
+    "code": "def add_item(item, items=[]):\n    items.append(item)\n    return items",
+    "expected_categories": ["bug"],
+    "expected_keywords": ["mutable", "default", "shared"]
+  },
+  {
+    "id": "clean_code",
+    "code": "def add(a: int, b: int) -> int:\n    \"\"\"Return the sum of two integers.\"\"\"\n    return a + b",
+    "expected_categories": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "n_plus_1_query",
+    "code": "def get_order_totals(order_ids):\n    totals = []\n    for oid in order_ids:\n        order = db.query(f\"SELECT * FROM orders WHERE id={oid}\")\n        totals.append(order.total)\n    return totals",
+    "expected_categories": ["performance", "security"],
+    "expected_keywords": ["n+1", "batch", "single query", "injection"]
+  },
+  {
+    "id": "bare_except",
+    "code": "def process(data):\n    try:\n        return transform(data)\n    except:\n        pass",
+    "expected_categories": ["bug", "style"],
+    "expected_keywords": ["bare except", "silently", "swallow", "specific exception"]
+  }
+]
